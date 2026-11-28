@@ -28,6 +28,8 @@ import { DiscrepanciasPage } from '../features/discrepancias/DiscrepanciasPage';
 import { AuditoriaPage } from '../features/admin/AuditoriaPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { CambiarPasswordPage } from '../features/auth/CambiarPasswordPage';
+import { EmpresasPage } from '../features/empresas/EmpresasPage';
+import { EquiposEmpresaPage } from '../features/empresas/EquiposEmpresaPage';
 import { Button, EmptyState, LoadingState } from '../components/ui';
 import { SesionProvider, useSesion } from '../hooks/SesionContext';
 import { ConfirmarProvider } from '../components/crud/Confirmar';
@@ -101,6 +103,8 @@ function Rutas() {
           <Route path="detectar" element={<SoloRoles roles={['ADMIN', 'TECNICO']}><DetectarPage /></SoloRoles>} />
           <Route path="admin/usuarios" element={<SoloRoles roles={['ADMIN']}><UsuariosPage /></SoloRoles>} />
           <Route path="admin/auditoria" element={<SoloRoles roles={['ADMIN']}><AuditoriaPage /></SoloRoles>} />
+          <Route path="empresas" element={<SoloRoles roles={['SUPERADMIN']}><EmpresasPage /></SoloRoles>} />
+          <Route path="empresas/:codigo" element={<SoloRoles roles={['SUPERADMIN']}><EquiposEmpresaPage /></SoloRoles>} />
           <Route
             path="*"
             element={<EmptyState icono={SearchX} titulo="Página no encontrada" accion={<Button a="/">Ir al inicio</Button>} />}

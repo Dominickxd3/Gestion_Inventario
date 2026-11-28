@@ -15,6 +15,7 @@ import { opcionesSqlServer } from '../database/opciones';
 import { CambioDetectado, DispositivoDetectado, Escaneo } from '../descubrimiento/descubrimiento.entities';
 import { hashContenido, identificar } from '../descubrimiento/ingesta.service';
 import type { InventarioPayload } from '../descubrimiento/inventario.types';
+import { cargarEnv } from '../common/archivo-env';
 import { erroresInventario } from '../descubrimiento/validacion';
 
 interface EquipoJson {
@@ -30,8 +31,7 @@ interface EquipoJson {
 
 async function main() {
   const aplicar = process.argv.includes('--aplicar');
-  const env = resolve(__dirname, '../../.env');
-  if (existsSync(env)) process.loadEnvFile(env);
+  cargarEnv();
   const archivo = resolve(process.argv.find((a) => a.endsWith('.json')) ?? process.env.DATA_FILE ?? 'data/equipos.json');
   if (!existsSync(archivo)) {
     console.log(`No existe ${archivo}: no hay nada que importar.`);

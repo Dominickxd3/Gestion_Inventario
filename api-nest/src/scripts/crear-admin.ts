@@ -5,13 +5,12 @@
  *   npm run admin:crear -- <usuario> "<Nombre completo>"
  */
 import 'reflect-metadata';
-import { existsSync } from 'fs';
-import { resolve } from 'path';
 import { DataSource } from 'typeorm';
 import { RegistroAuditoria } from '../auditoria/registro-auditoria.entity';
 import { uuid7 } from '../common/uuid7';
 import { opcionesSqlServer } from '../database/opciones';
 import { hashPassword, passwordTemporal } from '../identidad/password';
+import { cargarEnv } from '../common/archivo-env';
 import { Usuario } from '../identidad/usuario.entity';
 
 async function main() {
@@ -21,8 +20,7 @@ async function main() {
     process.exit(2);
   }
 
-  const env = resolve(__dirname, '../../.env');
-  if (existsSync(env)) process.loadEnvFile(env);
+  cargarEnv();
   const db = await new DataSource(opcionesSqlServer(process.env, 'app')).initialize();
 
   try {

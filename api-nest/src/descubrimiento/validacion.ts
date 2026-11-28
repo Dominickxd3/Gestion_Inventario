@@ -7,6 +7,7 @@ const SECCIONES_LISTA = ['procesadores', 'discos', 'volumenes', 'graficos', 'mon
 const SECCIONES_OBJETO = ['sistemaOperativo', 'placaBase', 'bios', 'memoria', 'bateria'] as const;
 
 const esObjeto = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function erroresInventario(p: unknown): string[] {
   if (!esObjeto(p)) return ['El cuerpo debe ser un objeto JSON'];
@@ -35,5 +36,16 @@ export function erroresInventario(p: unknown): string[] {
     errores.push('memoria.modulos debe ser una lista');
   }
   if (p.advertencias != null && !Array.isArray(p.advertencias)) errores.push('"advertencias" debe ser una lista');
+  if (p.declarado != null) {
+    if (!esObjeto(p.declarado)) errores.push('"declarado" debe ser un objeto');
+    else {
+      for (const campo of ['sedeId', 'ubicacionId', 'personaId']) {
+        const v = p.declarado[campo];
+        if (v != null && (typeof v !== 'string' || !UUID.test(v))) errores.push(`declarado.${campo} debe ser un identificador válido`);
+      }
+      const nombre = p.declarado.personaNombre;
+      if (nombre != null && (typeof nombre !== 'string' || nombre.length > 160)) errores.push('declarado.personaNombre debe ser texto de hasta 160 caracteres');
+    }
+  }
   return errores;
 }

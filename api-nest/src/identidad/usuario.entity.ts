@@ -11,12 +11,18 @@ import {
 } from 'typeorm';
 import { uuid7 } from '../common/uuid7';
 
-export const ROLES = ['ADMIN', 'TECNICO', 'CONSULTA'] as const;
+/**
+ * SUPERADMIN: el proveedor de ScanGP en su instalación principal. Todo lo de ADMIN, más la gestión de todas
+ * las empresas (Administración → Empresas). Solo se asigna desde la consola del servidor (npm run superadmin).
+ */
+export const ROLES = ['SUPERADMIN', 'ADMIN', 'TECNICO', 'CONSULTA'] as const;
+/** Roles que se pueden asignar desde la web (Usuarios). */
+export const ROLES_ASIGNABLES = ['ADMIN', 'TECNICO', 'CONSULTA'] as const;
 export type Rol = (typeof ROLES)[number];
 
 /** Usuario de la plataforma (quien inicia sesión). No confundir con las personas custodias de activos. */
 @Entity({ name: 'usuario' })
-@Check('CK_usuario_rol', "[rol] IN ('ADMIN', 'TECNICO', 'CONSULTA')")
+@Check('CK_usuario_rol', "[rol] IN ('SUPERADMIN', 'ADMIN', 'TECNICO', 'CONSULTA')")
 export class Usuario {
   @PrimaryColumn('uniqueidentifier', { primaryKeyConstraintName: 'PK_usuario' })
   id: string;

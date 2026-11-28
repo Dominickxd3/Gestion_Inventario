@@ -15,7 +15,7 @@ import { PanelUsuario, type ModoPanel } from './PanelUsuario';
 export function UsuariosPage() {
   const lista = usePolling((s) => usuariosService.listar(s), 60_000);
   const ahora = useAhora(30_000);
-  const { usuario: yo } = useSesion();
+  const { usuario: yo, puede } = useSesion();
   const confirmar = useConfirmar();
   const [panel, setPanel] = useState<ModoPanel | null>(null);
   const esYo = (u: UsuarioPlataforma) => u.id === yo?.id;
@@ -45,8 +45,8 @@ export function UsuariosPage() {
         textoBusqueda={(u) => `${u.nombreUsuario} ${u.nombre} ${u.correo ?? ''} ${ETIQUETA_ROL[u.rol]}`}
         nuevo={{ etiqueta: 'Nuevo usuario', onClick: () => setPanel({ tipo: 'crear' }) }}
         acciones={[
-          { etiqueta: 'Editar', icono: Pencil, onClick: (u) => setPanel({ tipo: 'editar', usuario: u }) },
-          { etiqueta: 'Restablecer contraseña', icono: KeyRound, onClick: (u) => setPanel({ tipo: 'restablecer', usuario: u }) },
+          { etiqueta: 'Editar', icono: Pencil, onClick: (u) => setPanel({ tipo: 'editar', usuario: u }), visible: (u) => u.rol !== 'SUPERADMIN' || puede('SUPERADMIN') },
+          { etiqueta: 'Restablecer contraseña', icono: KeyRound, onClick: (u) => setPanel({ tipo: 'restablecer', usuario: u }), visible: (u) => u.rol !== 'SUPERADMIN' || puede('SUPERADMIN') },
           { etiqueta: 'Desactivar', icono: PowerOff, peligro: true, grupo: 'estado', onClick: (u) => void alternar(u), visible: (u) => u.activo && !esYo(u) },
           { etiqueta: 'Activar', icono: Power, grupo: 'estado', onClick: (u) => void alternar(u), visible: (u) => !u.activo },
         ]}

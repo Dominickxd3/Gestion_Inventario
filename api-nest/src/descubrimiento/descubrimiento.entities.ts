@@ -107,6 +107,10 @@ export const TIPOS_DISCREPANCIA = [
   'COMPONENTE_AUSENTE',
   'ATRIBUTO_DIFERENTE',
   'USUARIO_DISTINTO',
+  // Lo que la persona declara en ScanGP y choca con lo registrado (no se aplica solo).
+  'RESPONSABLE_DISTINTO',
+  'RESPONSABLE_DESCONOCIDO',
+  'UBICACION_DISTINTA',
 ] as const;
 export type TipoDiscrepancia = (typeof TIPOS_DISCREPANCIA)[number];
 

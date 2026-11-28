@@ -30,18 +30,33 @@ type Env = Record<string, string | undefined>;
  * `rol` elige las credenciales: la API usa `app` (permisos limitados), las migraciones usan `migraciones`.
  */
 export function opcionesSqlServer(env: Env, rol: 'app' | 'migraciones'): DataSourceOptions {
+  const windows = env.DB_AUTH?.toLowerCase() === 'windows';
   const usuario = rol === 'app' ? env.DB_APP_USER : env.DB_MIGRATIONS_USER;
   const password = rol === 'app' ? env.DB_APP_PASSWORD : env.DB_MIGRATIONS_PASSWORD;
-  if (!usuario || !password) {
-    throw new Error(`Faltan DB_${rol === 'app' ? 'APP' : 'MIGRATIONS'}_USER / _PASSWORD en .env`);
+  if (!windows && (!usuario || !password)) {
+    const prefijo = rol === 'app' ? 'DB_APP' : 'DB_MIGRATIONS';
+    const faltantes = [!usuario && `${prefijo}_USER`, !password && `${prefijo}_PASSWORD`].filter(Boolean);
+    throw new Error(`Falta configurar ${faltantes.join(' y ')} en api-nest/.env. Usa las credenciales de SQL Server de esta máquina.`);
   }
+  const odbc = (v: string) => '{' + v.replace(/}/g, '}}') + '}';
+  const servidor = env.DB_INSTANCE ? (env.DB_HOST ?? 'localhost') + '\\' + env.DB_INSTANCE : (env.DB_HOST ?? 'localhost') + ',' + (env.DB_PORT ?? '1433');
+  const conexionWindows = windows ? {
+    driver: require('mssql/msnodesqlv8'),
+    extra: { connectionString: [
+      'Driver=' + odbc(env.DB_ODBC_DRIVER ?? 'ODBC Driver 17 for SQL Server'),
+      'Server=' + odbc(servidor), 'Database=' + odbc(env.DB_NAME ?? 'ScanGP'),
+      'Trusted_Connection=Yes', 'Encrypt=' + (env.DB_ENCRYPT === 'false' ? 'No' : 'Yes'),
+      'TrustServerCertificate=' + (env.DB_TRUST_SERVER_CERTIFICATE === 'true' ? 'Yes' : 'No'),
+    ].join(';') + ';' },
+  } : {};
   return {
+    ...conexionWindows,
     type: 'mssql',
     host: env.DB_HOST ?? 'localhost',
     port: Number(env.DB_PORT ?? 1433),
     database: env.DB_NAME ?? 'ScanGP',
-    username: usuario,
-    password,
+    username: windows ? undefined : usuario,
+    password: windows ? undefined : password,
     schema: 'itam',
     entities: ENTIDADES,
     migrations: [__dirname + '/migraciones/*.{ts,js}'],

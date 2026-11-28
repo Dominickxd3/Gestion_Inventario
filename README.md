@@ -15,7 +15,7 @@
 ## Puesta en marcha (desarrollo)
 
 Requisitos: Node.js 22+, Windows 10/11 y SQL Server 2019+ (Express sirve) con **autenticación mixta** (SQL Server y Windows).
-Arquitectura y plan por fases: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
+Arquitectura y plan por fases: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md). Para entregar ScanGP a otra empresa (una instalación por cliente): [`docs/INSTALACION_CLIENTE.md`](docs/INSTALACION_CLIENTE.md).
 
 **1. Detector**
 ```powershell
@@ -28,7 +28,7 @@ cd api-nest; copy .env.example .env
 ```
 Completa en `api-nest/.env`: `API_KEY`, `JWT_SECRET` (≥ 32 caracteres aleatorios) y las contraseñas `DB_APP_PASSWORD` / `DB_MIGRATIONS_PASSWORD`. Luego:
 ```powershell
-sqlcmd -S .\SQLEXPRESS -E -C -i db\setup.sql -v DB_NAME="ScanGP" MIGRATIONS_PASSWORD="<la de .env>" APP_PASSWORD="<la de .env>"
+sqlcmd -S .\SQLEXPRESS -E -C -i db\setup.sql -v DB_NAME="ScanGP" APP_LOGIN="scangp_app" MIGRATIONS_LOGIN="scangp_migraciones" MIGRATIONS_PASSWORD="<la de .env>" APP_PASSWORD="<la de .env>"
 ```
 ```powershell
 npm install; npm run db:migrate
@@ -79,10 +79,17 @@ Las contraseñas se guardan con scrypt. Cinco intentos fallidos bloquean el usua
 
 1. En la web: **Detectar equipo** → **Descargar ScanGP**. La API agrega al `.exe` la URL del servidor y la clave, así que no hay nada que configurar.
 2. En el equipo: doble clic en **ScanGP.exe**. Si el usuario es administrador, Windows pide permiso (con él ScanGP también lee la salud de la batería); si no, se ejecuta igual.
-3. La ventana muestra el avance, envía los datos y **se cierra automáticamente**. La web detecta el equipo en vivo.
+3. **Sede, oficina y persona** (ScanGP 1.2): antes de escanear, ScanGP pide la sede, la oficina o puesto (opcional) y quién usa el equipo, buscando su nombre entre los trabajadores (mínimo 3 letras). Si no aparece, se puede escribir el nombre a mano. Lo elegido se recuerda en `C:\ProgramData\ScanGP\declaracion.json` y aparece ya completado la próxima vez. "Omitir" escanea sin estos datos.
+4. La ventana muestra el avance, envía los datos y **se cierra automáticamente**. La web detecta el equipo en vivo.
+
+**Qué hace la web con la sede y la persona:**
+- Si el activo no tiene ubicación o responsable, se los asigna solo (queda en su historial como hecho por ScanGP). Si solo se eligió la sede, el equipo queda en *Sede › General*.
+- Si ya tiene otra ubicación u otro responsable, **no lo cambia**: crea una discrepancia ("Otra ubicación indicada", "Otra persona dice usarlo") y TI decide en **Discrepancias**.
+- Si la persona escribió un nombre que no está registrado, queda como "Persona no registrada"; al aceptarla, se registra como trabajador y se le asigna el equipo.
+- Las listas salen de `GET /api/inventario/opciones` y `GET /api/inventario/personas?q=` (misma clave que el envío; la búsqueda devuelve como mucho 8 nombres).
 
 ### Despliegue masivo (área de TI)
-`ScanGP.exe --silencioso` no muestra ventana. Usarlo en GPO (scripts de inicio), Intune, PDQ o una tarea programada. Los comandos están en la web, en Detectar equipo → *Registrar muchos equipos a la vez*.
+`ScanGP.exe --silencioso` no muestra ventana ni pregunta nada: envía la sede y la persona que se indicaron la última vez en ese equipo (si alguna vez se abrió con doble clic). Usarlo en GPO (scripts de inicio), Intune, PDQ o una tarea programada. Los comandos están en la web, en Detectar equipo → *Registrar muchos equipos a la vez*.
 
 ### Parámetros de ScanGP
 | Parámetro | Efecto |
@@ -106,7 +113,8 @@ Todas las rutas requieren sesión (`Authorization: Bearer <token>`) salvo `POST 
 
 | Método | Ruta | Uso | Rol |
 |---|---|---|---|
-| POST | `/api/inventario` | ScanGP (cabecera `X-Api-Key`). **Contrato sin cambios** | — |
+| POST | `/api/inventario` | ScanGP (cabecera `X-Api-Key`). Desde 1.2 puede incluir `declarado` (sede, oficina, persona); sin él funciona igual | — |
+| GET | `/api/inventario/opciones` · `/api/inventario/personas?q=` | Listas de sedes/oficinas y búsqueda de trabajadores para ScanGP (`X-Api-Key`) | — |
 | POST | `/api/auth/login` | Iniciar sesión → `{ token, usuario }` | — |
 | GET | `/api/auth/yo` | Usuario de la sesión | todos |
 | POST | `/api/auth/cambiar-password` | Cambiar la contraseña propia → token nuevo | todos |

@@ -10,6 +10,7 @@ import { CambioDetectado, DispositivoDetectado, Escaneo } from './descubrimiento
 import { InventarioPayload, ResumenEquipo } from './inventario.types';
 import { ReconciliacionService } from './reconciliacion.service';
 import { erroresInventario } from './validacion';
+import { DeclaracionService } from './declaracion.service';
 import { RegistroAutomaticoService, registroAutomaticoActivo } from './registro-automatico.service';
 
 const GB = 1024 ** 3;
@@ -32,6 +33,7 @@ export class IngestaService {
     private readonly reconciliacion: ReconciliacionService,
     private readonly activos: ActivosService,
     private readonly registroAutomatico: RegistroAutomaticoService,
+    private readonly declaracion: DeclaracionService,
   ) {}
 
   async registrar(payload: InventarioPayload, ipOrigen: string | null, recibidoEn = new Date()) {
@@ -92,6 +94,16 @@ export class IngestaService {
     });
 
     this.logger.log(`${r.nuevo ? 'NUEVO' : 'Actualizado'} ${resumen.nombreEquipo} (${resumen.tipo}) desde ${ipOrigen}${r.escaneoNuevo ? '' : ' · sin cambios'}`);
+
+    // Lo que la persona indicó en ScanGP (sede, oficina, responsable) va antes de reconciliar,
+    // para que la comprobación del usuario de Windows ya vea la asignación nueva.
+    if (r.dispositivo.activoId && payload.declarado) {
+      try {
+        await this.declaracion.aplicar(r.dispositivo.activoId, r.dispositivo.id, r.escaneoId, payload.declarado);
+      } catch (e) {
+        this.logger.error(`Declaración de ${resumen.nombreEquipo} falló: ${(e as Error).message}`);
+      }
+    }
 
     // La reconciliación va aparte: si falla, el escaneo ya quedó guardado y se reintenta en el próximo reporte.
     if (r.dispositivo.activoId) {

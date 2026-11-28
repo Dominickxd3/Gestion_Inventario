@@ -1,6 +1,6 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, In } from 'typeorm';
 import { Actor, AuditoriaService } from '../auditoria/auditoria.service';
 import { mismoId } from '../common/dominio';
 import { ActualizarUsuarioDto, CrearUsuarioDto } from './dto';
@@ -51,7 +51,9 @@ export class UsuariosService {
       const u = await this.obtener(em, id);
       const antes = vistaUsuario(u);
 
-      const pierdeAdmin = u.rol === 'ADMIN' && ((dto.rol && dto.rol !== 'ADMIN') || dto.activo === false);
+      await this.protegerSuperadmin(em, actor, u);
+      const esAdmin = u.rol === 'ADMIN' || u.rol === 'SUPERADMIN';
+      const pierdeAdmin = esAdmin && ((dto.rol && dto.rol !== u.rol) || dto.activo === false);
       if (pierdeAdmin && mismoId(u.id, actor.id)) {
         throw new BadRequestException('No puedes quitarte el rol de administrador ni desactivarte a ti mismo');
       }
@@ -79,6 +81,7 @@ export class UsuariosService {
     const hash = await hashPassword(temporal);
     return this.db.transaction(async (em) => {
       const u = await this.obtener(em, id);
+      await this.protegerSuperadmin(em, actor, u);
       await em.update(Usuario, u.id, {
         hashPassword: hash,
         debeCambiarPassword: true,
@@ -98,6 +101,13 @@ export class UsuariosService {
   }
 
   private adminsActivos(em: EntityManager) {
-    return em.countBy(Usuario, { rol: 'ADMIN', activo: true });
+    return em.countBy(Usuario, { rol: In(['ADMIN', 'SUPERADMIN']), activo: true });
+  }
+
+  /** Un administrador de la empresa no puede cambiar ni restablecer al superadministrador del proveedor. */
+  private async protegerSuperadmin(em: EntityManager, actor: Actor, u: Usuario) {
+    if (u.rol !== 'SUPERADMIN') return;
+    const quien = actor.id ? await em.findOneBy(Usuario, { id: actor.id }) : null;
+    if (quien?.rol !== 'SUPERADMIN') throw new ForbiddenException('Solo un superadministrador puede modificar a otro superadministrador');
   }
 }

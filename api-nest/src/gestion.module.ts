@@ -11,6 +11,8 @@ import { DetectadosService, EquiposController } from './descubrimiento/equipos.c
 import { CompletarDetectadosService } from './descubrimiento/completar-detectados.service';
 import { RegistroAutomaticoService } from './descubrimiento/registro-automatico.service';
 import { IngestaService } from './descubrimiento/ingesta.service';
+import { DeclaracionController, DeclaracionService } from './descubrimiento/declaracion.service';
+import { EmpresasController } from './empresas/empresas.controller';
 import { ReconciliacionService } from './descubrimiento/reconciliacion.service';
 import { ScanGpController } from './descubrimiento/scangp.controller';
 import { ActorActual, Roles } from './identidad/decoradores';
@@ -133,11 +135,11 @@ export class PanelController {
 /** Gestión de activos: descubrimiento, activos, componentes, asignaciones y mantenimiento. */
 @Module({
   controllers: [
-    EquiposController, ScanGpController, ActivosController, ComponentesController, AsignacionesController, MantenimientoController, PanelController,
+    EquiposController, DeclaracionController, EmpresasController, ScanGpController, ActivosController, ComponentesController, AsignacionesController, MantenimientoController, PanelController,
   ],
   providers: [
     TrazabilidadService, ActivosService, ComponentesService, AsignacionesService, MantenimientoService,
-    IngestaService, ReconciliacionService, DetectadosService, RegistroAutomaticoService, CompletarDetectadosService,
+    IngestaService, DeclaracionService, ReconciliacionService, DetectadosService, RegistroAutomaticoService, CompletarDetectadosService,
   ],
 })
 export class GestionModule {}

@@ -1,10 +1,13 @@
-import { Controller, Get, NotFoundException, Res } from '@nestjs/common';
+import { Controller, Get, NotFoundException, Res, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Response } from 'express';
-import { existsSync, promises as fs, statSync } from 'fs';
+import { createHash } from 'crypto';
+import { existsSync, promises as fs, readFileSync, statSync } from 'fs';
 import { networkInterfaces } from 'os';
 import * as path from 'path';
-import { Roles } from '../identidad/decoradores';
+import { Publico, Roles } from '../identidad/decoradores';
+import { ApiKeyGuard } from './api-key.guard';
+import { RAIZ_API } from '../common/archivo-env';
 
 const NOMBRE_DESCARGA = 'ScanGP.exe';
 
@@ -33,6 +36,38 @@ export class ScanGpController {
   @Roles('ADMIN', 'TECNICO')
   @Get('descargar')
   async descargar(@Res() res: Response) {
+    this.enviarExe(res, await this.exeConfigurado());
+  }
+
+  /**
+   * Actualización automática (ScanGP 1.3+): cada ScanGP compara su programa con este y, si difiere, descarga
+   * el nuevo con /actualizacion. Protegido con la clave de esta instalación, como el envío del inventario.
+   * sha256 es del programa sin el bloque de configuración (igual en todas las empresas de una misma versión).
+   */
+  @Publico()
+  @UseGuards(ApiKeyGuard)
+  @Get('version')
+  version() {
+    const exe = this.rutaExe();
+    if (!existsSync(exe)) throw new NotFoundException('ScanGP.exe no está compilado');
+    const bytes = readFileSync(exe);
+    const archivoVersion = exe.replace(/\.exe$/i, '.version.txt');
+    return {
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      tamano: bytes.length,
+      version: existsSync(archivoVersion) ? readFileSync(archivoVersion, 'utf8').trim() : null,
+    };
+  }
+
+  @Publico()
+  @UseGuards(ApiKeyGuard)
+  @Get('actualizacion')
+  async actualizacion(@Res() res: Response) {
+    this.enviarExe(res, await this.exeConfigurado());
+  }
+
+  /** ScanGP.exe con la URL y la clave de esta instalación agregadas al final. */
+  private async exeConfigurado() {
     const exe = this.rutaExe();
     if (!existsSync(exe)) {
       throw new NotFoundException('ScanGP.exe no está compilado. Ejecuta agente-windows/build.ps1');
@@ -43,8 +78,10 @@ export class ScanGpController {
       `\r\n##SCANGP-CONFIG##${Buffer.from(ini, 'utf8').toString('base64')}##SCANGP-FIN##\r\n`,
       'ascii',
     );
-    const archivo = Buffer.concat([plantilla, bloque]);
+    return Buffer.concat([plantilla, bloque]);
+  }
 
+  private enviarExe(res: Response, archivo: Buffer) {
     res.set({
       'Content-Type': 'application/vnd.microsoft.portable-executable',
       'Content-Disposition': `attachment; filename="${NOMBRE_DESCARGA}"`,
@@ -54,8 +91,9 @@ export class ScanGpController {
     res.send(archivo);
   }
 
+  /** Relativa a api-nest (no al directorio de trabajo): igual en la API principal y en las de los clientes. */
   private rutaExe() {
-    return path.resolve(this.config.get<string>('SCANGP_EXE') ?? '../agente-windows/dist/ScanGP.exe');
+    return path.resolve(RAIZ_API, this.config.get<string>('SCANGP_EXE') ?? '../agente-windows/dist/ScanGP.exe');
   }
 
   /** URL que usarán los equipos para enviar su inventario. */

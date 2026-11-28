@@ -19,6 +19,9 @@ const EFECTO: Record<string, string> = {
   COMPONENTE_AUSENTE: 'Se retira del equipo. Indica a dónde fue.',
   ATRIBUTO_DIFERENTE: 'Se actualiza el dato del activo con lo que detectó ScanGP.',
   USUARIO_DISTINTO: 'Queda como revisado. Si el equipo cambió de manos, registra una transferencia.',
+  RESPONSABLE_DISTINTO: 'Se transfiere el equipo a la persona que se identificó en ScanGP.',
+  RESPONSABLE_DESCONOCIDO: 'Se registra a la persona como trabajador (si aún no existe) y se le asigna el equipo.',
+  UBICACION_DISTINTA: 'Se traslada el equipo a la ubicación indicada en ScanGP.',
 };
 
 export function DiscrepanciasPage() {

@@ -53,7 +53,9 @@ export class AuthGuard implements CanActivate {
     }
 
     const roles = this.reflector.getAllAndOverride<Rol[] | undefined>(CLAVE_ROLES, objetivos);
-    if (roles && !roles.includes(u.rol)) throw new ForbiddenException('Tu rol no permite esta operación');
+    // El superadministrador puede todo lo que puede un administrador.
+    const permitido = !roles || roles.includes(u.rol) || (u.rol === 'SUPERADMIN' && roles.includes('ADMIN'));
+    if (!permitido) throw new ForbiddenException('Tu rol no permite esta operación');
     return true;
   }
 }

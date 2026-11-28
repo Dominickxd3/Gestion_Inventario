@@ -135,8 +135,8 @@ export class AsignacionesService {
   }
 
   /** Pasa el activo a otra persona o área: cierra la asignación vigente y abre otra, en una transacción. */
-  async transferir(actor: Actor, id: string, dto: TransferirDto) {
-    return this.db.transaction(async (em) => {
+  async transferir(actor: Actor, id: string, dto: TransferirDto, emExterno?: EntityManager) {
+    return enTransaccion(this.db, emExterno, async (em) => {
       const x = await obtenerOFallar(em, Asignacion, { id }, 'Asignación', ['persona', 'area']);
       regla(!x.hasta, 'La asignación ya está cerrada');
       const anterior = x.persona?.nombre ?? x.area?.nombre ?? '';

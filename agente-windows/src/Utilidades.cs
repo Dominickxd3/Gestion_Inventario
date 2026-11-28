@@ -26,6 +26,8 @@ namespace InventarioAgente
         public bool SoloLocal;
         public bool Silencioso;
         public string Origen = "valores por defecto";
+        /// <summary>Sede, oficina y persona indicadas en la ventana (o las recordadas en modo silencioso).</summary>
+        public Declaracion Declaracion;
 
         public static Config Cargar(string[] args)
         {

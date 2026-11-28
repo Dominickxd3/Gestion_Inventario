@@ -28,6 +28,19 @@ describe('erroresInventario', () => {
     );
   });
 
+  it('acepta la declaración de ScanGP 1.2 (sede, oficina y persona) o su ausencia', () => {
+    const id = '01a21d7a-7751-7291-b05c-489b3b4408b0';
+    expect(erroresInventario({ ...inventarioReal, declarado: { sedeId: id, ubicacionId: null, personaId: id } })).toEqual([]);
+    expect(erroresInventario({ ...inventarioReal, declarado: { sedeId: id, personaNombre: 'Ana Pérez' } })).toEqual([]);
+    expect(erroresInventario({ ...inventarioReal, declarado: null })).toEqual([]);
+  });
+
+  it('rechaza una declaración con identificadores o nombres inválidos', () => {
+    expect(erroresInventario({ ...inventarioReal, declarado: 'Lima' })).toEqual(['"declarado" debe ser un objeto']);
+    expect(erroresInventario({ ...inventarioReal, declarado: { personaId: "1' OR 1=1" } })).toEqual(['declarado.personaId debe ser un identificador válido']);
+    expect(erroresInventario({ ...inventarioReal, declarado: { personaNombre: 'x'.repeat(161) } })).toEqual(['declarado.personaNombre debe ser texto de hasta 160 caracteres']);
+  });
+
   it('rechaza cuerpos que no son objeto', () => {
     expect(erroresInventario(null)).toEqual(['El cuerpo debe ser un objeto JSON']);
     expect(erroresInventario([])).toEqual(['El cuerpo debe ser un objeto JSON']);

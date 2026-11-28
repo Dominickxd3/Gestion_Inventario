@@ -1,7 +1,7 @@
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { LONGITUD_MINIMA_PASSWORD } from './password';
-import { ROLES, type Rol } from './usuario.entity';
+import { ROLES_ASIGNABLES, type Rol } from './usuario.entity';
 
 const recortar = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 const nombreUsuario = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toLowerCase() : value);
@@ -26,12 +26,12 @@ export class CrearUsuarioDto {
 
   @Transform(recortar) @IsString() @MinLength(1) @MaxLength(128) nombre: string;
   @IsOptional() @Transform(recortar) @IsEmail() @MaxLength(256) correo?: string | null;
-  @IsIn(ROLES) rol: Rol;
+  @IsIn(ROLES_ASIGNABLES, { message: 'Rol inválido' }) rol: Rol;
 }
 
 export class ActualizarUsuarioDto {
   @IsOptional() @Transform(recortar) @IsString() @MinLength(1) @MaxLength(128) nombre?: string;
   @IsOptional() @Transform(recortar) @IsEmail() @MaxLength(256) correo?: string | null;
-  @IsOptional() @IsIn(ROLES) rol?: Rol;
+  @IsOptional() @IsIn(ROLES_ASIGNABLES, { message: 'Rol inválido' }) rol?: Rol;
   @IsOptional() @IsBoolean() activo?: boolean;
 }

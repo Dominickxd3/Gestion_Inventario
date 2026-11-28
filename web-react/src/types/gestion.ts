@@ -12,6 +12,7 @@ export const ETIQUETAS: Record<string, string> = {
   NO_APLICA: 'No aplica', SIN_VINCULAR: 'Sin vincular', SINCRONIZADO: 'Sincronizado', CON_DISCREPANCIAS: 'Con discrepancias', SIN_REPORTE: 'Sin reporte',
   COMPONENTE_NUEVO: 'Componente no registrado', COMPONENTE_MOVIDO: 'Componente de otro equipo', COMPONENTE_AUSENTE: 'Componente no detectado',
   ATRIBUTO_DIFERENTE: 'Dato diferente', USUARIO_DISTINTO: 'Usuario distinto',
+  RESPONSABLE_DISTINTO: 'Otra persona dice usarlo', RESPONSABLE_DESCONOCIDO: 'Persona no registrada', UBICACION_DISTINTA: 'Otra ubicación indicada',
   PENDIENTE: 'Pendiente', ACEPTADA: 'Aceptada', RECHAZADA: 'Rechazada', RESUELTA_AUTO: 'Resuelta por ScanGP',
   FABRICANTE: 'Fabricante', EXTENDIDA: 'Extendida', SOPORTE: 'Soporte', OTRA: 'Otra',
   FACTURA: 'Factura', ACTA_ENTREGA: 'Acta de entrega', INFORME_TECNICO: 'Informe técnico', FOTO: 'Foto',

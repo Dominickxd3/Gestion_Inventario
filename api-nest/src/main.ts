@@ -3,6 +3,8 @@ import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { ErroresSqlFilter } from './common/errores-sql.filter';
+import { servirWeb } from './common/servir-web';
+import { gestor } from './empresas/gestor';
 import { IdsMinusculaInterceptor } from './common/ids-minuscula.interceptor';
 
 /** Configuración común a la aplicación real y a las pruebas e2e. */
@@ -22,11 +24,14 @@ export function configurarApp(app: NestExpressApplication) {
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false });
   configurarApp(app);
+  servirWeb(app);
 
   const port = Number(process.env.PORT ?? 3000);
   // 0.0.0.0 para que los equipos de la red local puedan enviar su inventario.
   await app.listen(port, '0.0.0.0');
   console.log(`API de inventario escuchando en http://localhost:${port}/api`);
+  // Instalación principal: enciende y vigila las instalaciones de las empresas clientes.
+  void gestor.arrancar();
 }
 
 if (require.main === module) void bootstrap();

@@ -1,12 +1,15 @@
-export type Rol = 'ADMIN' | 'TECNICO' | 'CONSULTA';
+/** SUPERADMIN: el proveedor, en su instalación principal. Se asigna solo desde la consola del servidor. */
+export type Rol = 'SUPERADMIN' | 'ADMIN' | 'TECNICO' | 'CONSULTA';
 
 export const ETIQUETA_ROL: Record<Rol, string> = {
+  SUPERADMIN: 'Superadministrador',
   ADMIN: 'Administrador',
   TECNICO: 'Técnico',
   CONSULTA: 'Consulta',
 };
 
 export const DESCRIPCION_ROL: Record<Rol, string> = {
+  SUPERADMIN: 'Todo lo del administrador, más la gestión de todas las empresas',
   ADMIN: 'Todo, incluida la gestión de usuarios y la auditoría',
   TECNICO: 'Consultar y operar el inventario; descargar ScanGP',
   CONSULTA: 'Solo consultar',

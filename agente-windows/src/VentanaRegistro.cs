@@ -247,7 +247,7 @@ namespace InventarioAgente
             PerformLayout();
         }
 
-        static Image CargarLogo()
+        internal static Image CargarLogo()
         {
             try
             {
@@ -257,7 +257,7 @@ namespace InventarioAgente
             catch { return null; }
         }
 
-        static void EstiloBoton(Button b, string texto, bool principal)
+        internal static void EstiloBoton(Button b, string texto, bool principal)
         {
             b.Text = texto;
             b.Size = new Size(96, 32);
@@ -352,7 +352,8 @@ namespace InventarioAgente
                 lblTitulo.ForeColor = Colores.Verde;
                 lblTitulo.Text = r.EquipoNuevo == false ? "Equipo actualizado" : "Equipo registrado";
                 lblDetalle.Text = DescribirEquipo(r.Equipo) +
-                    (r.EquipoNuevo == false ? "\nYa estaba en el inventario; se actualizaron sus datos." : "\nEl equipo ya aparece en la web.");
+                    (r.EquipoNuevo == false ? "\nYa estaba en el inventario; se actualizaron sus datos." : "\nEl equipo ya aparece en la web.") +
+                    (cfg.Declaracion != null ? "\n" + cfg.Declaracion.Resumen() : "");
                 IniciarCierreAutomatico();
             }
             else

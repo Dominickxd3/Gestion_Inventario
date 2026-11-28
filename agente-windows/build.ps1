@@ -31,6 +31,10 @@ if (Test-Path $logo) {
 & $csc @opciones $fuentes
 if ($LASTEXITCODE -ne 0) { throw "La compilación falló" }
 
+# Versión visible para la actualización automática (la API la informa en /api/scangp/version).
+$version = [regex]::Match((Get-Content (Join-Path $raiz 'src\Program.cs') -Raw), 'Version = "([^"]+)"').Groups[1].Value
+Set-Content -Path (Join-Path $dist 'ScanGP.version.txt') -Value $version -Encoding ascii
+
 # agente.ini solo sirve para pruebas locales: el .exe que se descarga desde la web ya trae su configuración.
 Copy-Item (Join-Path $raiz 'agente.ini') $dist -Force
 Remove-Item (Join-Path $dist 'AgenteInventario.exe'), (Join-Path $dist 'prueba.json') -ErrorAction SilentlyContinue

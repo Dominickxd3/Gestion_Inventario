@@ -4,7 +4,9 @@ import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 import { DataSource, EntityManager, IsNull } from 'typeorm';
 import { Activo } from '../activos/activo.entity';
+import { ActivosService } from '../activos/activos.service';
 import { Asignacion } from '../asignaciones/asignacion.entity';
+import { AsignacionesService } from '../asignaciones/asignaciones.service';
 import { TipoComponente } from '../catalogo/catalogo.entities';
 import { Actor, obtenerOFallar, regla } from '../common/dominio';
 import { serieValida } from '../common/identificacion';
@@ -50,6 +52,8 @@ export class ReconciliacionService {
     @InjectDataSource() private readonly db: DataSource,
     private readonly componentes: ComponentesService,
     private readonly trazabilidad: TrazabilidadService,
+    private readonly activos: ActivosService,
+    private readonly asignaciones: AsignacionesService,
   ) {}
 
   async reconciliar(activoId: string, dispositivoId: string, escaneoId: string, p: InventarioPayload) {
@@ -209,6 +213,29 @@ export class ReconciliacionService {
             referencia: { tipo: 'DISCREPANCIA', id: d.id },
           });
           resolucion = 'Número de serie actualizado';
+          break;
+        }
+        case 'UBICACION_DISTINTA':
+          await this.activos.transferirUbicacion(actor, d.activoId, String(det.ubicacionId), obs, em, { tipo: 'DISCREPANCIA', id: d.id });
+          resolucion = `Ubicación cambiada a ${String(det.ubicacion)}`;
+          break;
+        case 'RESPONSABLE_DISTINTO':
+        case 'RESPONSABLE_DESCONOCIDO': {
+          // Desconocido: se usa el trabajador con ese nombre si ya existe (TI pudo registrarlo); si no, se registra.
+          let persona = det.personaId ? await obtenerOFallar(em, Persona, { id: String(det.personaId) }, 'Persona') : null;
+          if (!persona) {
+            const nombre = String(det.nombre);
+            const iguales = await em.findBy(Persona, { nombre });
+            regla(iguales.length <= 1, `Hay varios trabajadores llamados «${nombre}»: asigna el equipo desde su ficha`);
+            persona = iguales[0] ?? await em.save(em.create(Persona, {
+              nombre, documento: null, correo: null, cargo: null, areaId: null, usuarioWindows: null, activo: true, creadoPor: actor.id,
+            }));
+          }
+          regla(persona.activo, `${persona.nombre} está inactivo`);
+          const vigente = await em.findOneBy(Asignacion, { activoId: d.activoId, hasta: IsNull() });
+          if (vigente) await this.asignaciones.transferir(actor, vigente.id, { personaId: persona.id, observacion: obs }, em);
+          else await this.asignaciones.asignar(actor, { activoId: d.activoId, tipo: 'PERMANENTE', personaId: persona.id, observaciones: obs }, em);
+          resolucion = d.tipo === 'RESPONSABLE_DESCONOCIDO' && !det.personaId ? `${persona.nombre} registrado como trabajador y asignado` : `Asignado a ${persona.nombre}`;
           break;
         }
         default:

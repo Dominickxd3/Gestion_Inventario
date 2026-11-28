@@ -62,7 +62,7 @@ export function SesionProvider({ children }: { children: ReactNode }) {
 
   const valor = useMemo<ValorSesion>(() => {
     const usuario = estado.tipo === 'con-sesion' ? estado.usuario : null;
-    return { estado, usuario, iniciar, cambiarPassword, cerrar, puede: (...roles) => !!usuario && roles.includes(usuario.rol) };
+    return { estado, usuario, iniciar, cambiarPassword, cerrar, puede: (...roles) => !!usuario && (roles.includes(usuario.rol) || (usuario.rol === 'SUPERADMIN' && roles.includes('ADMIN'))) };
   }, [estado, iniciar, cambiarPassword, cerrar]);
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

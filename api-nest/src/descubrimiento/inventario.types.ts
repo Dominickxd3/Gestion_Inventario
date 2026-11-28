@@ -8,9 +8,23 @@ export type TipoEquipo =
   | 'VIRTUAL'
   | 'DESCONOCIDO';
 
+/**
+ * Lo que la persona indica en la ventana de ScanGP (1.2+): dónde está el equipo y quién lo usa.
+ * Es opcional: las versiones anteriores y el modo silencioso sin datos guardados no lo envían.
+ */
+export interface DeclaracionEquipo {
+  sedeId?: string | null;
+  ubicacionId?: string | null;
+  /** Trabajador elegido de la lista. */
+  personaId?: string | null;
+  /** Nombre escrito a mano cuando la persona no aparece en la lista. */
+  personaNombre?: string | null;
+}
+
 export interface InventarioPayload {
   agenteVersion: string;
   fechaRecoleccion: string;
+  declarado?: DeclaracionEquipo | null;
   equipo: {
     nombreEquipo: string;
     usuario: string | null;

@@ -82,6 +82,71 @@ namespace InventarioAgente
             return false;
         }
 
+        /// <summary>
+        /// GET a una ruta hermana del endpoint de inventario (p. ej. "opciones" → .../api/inventario/opciones).
+        /// Sin reintentos: si falla, ScanGP sigue sin las listas.
+        /// </summary>
+        public static bool Obtener(Config cfg, string ruta, out string respuesta)
+        {
+            respuesta = null;
+            try
+            {
+                ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
+                // Uri relativa: "opciones" → .../api/inventario/opciones; "../scangp/version" → .../api/scangp/version
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(new Uri(new Uri(cfg.Url.TrimEnd('/') + "/"), ruta));
+                req.Method = "GET";
+                req.Accept = "application/json";
+                req.UserAgent = Program.Producto + "/" + Program.Version;
+                req.Timeout = 10000;
+                if (!string.IsNullOrEmpty(cfg.ApiKey)) req.Headers["X-Api-Key"] = cfg.ApiKey;
+                using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+                using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                {
+                    respuesta = sr.ReadToEnd();
+                    return true;
+                }
+            }
+            catch (WebException ex)
+            {
+                HttpWebResponse r = ex.Response as HttpWebResponse;
+                Log.Escribir("GET " + ruta + ": " + (r != null ? "HTTP " + (int)r.StatusCode : ex.Status.ToString()));
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Log.Escribir("GET " + ruta + ": " + ex.Message);
+                return false;
+            }
+        }
+
+        /// <summary>GET binario (descarga de la actualización). Ruta relativa al endpoint de inventario.</summary>
+        public static bool ObtenerBytes(Config cfg, string ruta, out byte[] datos)
+        {
+            datos = null;
+            try
+            {
+                ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(new Uri(new Uri(cfg.Url.TrimEnd('/') + "/"), ruta));
+                req.Method = "GET";
+                req.UserAgent = Program.Producto + "/" + Program.Version;
+                req.Timeout = 60000;
+                if (!string.IsNullOrEmpty(cfg.ApiKey)) req.Headers["X-Api-Key"] = cfg.ApiKey;
+                using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+                using (Stream s = resp.GetResponseStream())
+                using (MemoryStream ms = new MemoryStream())
+                {
+                    s.CopyTo(ms);
+                    datos = ms.ToArray();
+                    return datos.Length > 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Escribir("GET " + ruta + ": " + ex.Message);
+                return false;
+            }
+        }
+
         static string Servidor(string url)
         {
             try { return new Uri(url).Authority; } catch { return url; }

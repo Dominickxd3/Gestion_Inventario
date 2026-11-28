@@ -328,3 +328,23 @@
   align-items: center;
   margin-bottom: var(--space-4);
 }
+
+/* Marca con el nombre de la empresa de esta instalación debajo */
+.marca-textos {
+  display: grid;
+  min-width: 0;
+  line-height: 1.15;
+  text-align: left;
+}
+.marca-organizacion {
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font: var(--text-caption);
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 170px;
+}
+
+/* Enlace externo en el menú (Empresas → panel de proveedor) */
+.nav-principal .nav-externo { margin-left: auto; opacity: 0.5; }

@@ -32,7 +32,7 @@ namespace InventarioAgente
     static class Program
     {
         public const string Producto = "ScanGP";
-        public const string Version = "1.1.0";
+        public const string Version = "1.3.1";
 
         [DllImport("user32.dll")]
         static extern bool SetProcessDPIAware();
@@ -47,12 +47,34 @@ namespace InventarioAgente
             try { cfg = Config.Cargar(args); }
             catch (Exception ex) { Log.Escribir("ERROR de configuración: " + ex); return 2; }
 
+            // Si el servidor entrega una versión distinta, se descarga, se reemplaza y continúa la nueva.
+            if (Actualizador.Intentar(cfg, args)) return 0;
+
             if (cfg.Silencioso || cfg.SoloLocal)
+            {
+                // Sin ventana no se puede preguntar: se envía lo que se indicó la última vez (si hay).
+                if (!cfg.SoloLocal) cfg.Declaracion = Declaracion.Cargar();
                 return Ejecutar(cfg, null).Codigo;
+            }
 
             try { SetProcessDPIAware(); } catch { }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+
+            // Primero sede, oficina y persona. Si el servidor no ofrece las listas (versión anterior o sin red), se omite.
+            List<Opcion> sedes = Listas.Sedes(cfg);
+            if (sedes != null && sedes.Count > 0)
+            {
+                using (VentanaDeclaracion d = new VentanaDeclaracion(cfg, sedes, Declaracion.Cargar()))
+                {
+                    DialogResult r = d.ShowDialog();
+                    if (r == DialogResult.Cancel) { Log.Escribir("Cancelado por el usuario antes de escanear."); return 1; }
+                    cfg.Declaracion = d.Resultado;
+                    Log.Escribir(d.Resultado != null ? "Declarado: " + d.Resultado.Resumen() : "Datos de sede y persona omitidos.");
+                }
+            }
+            else Log.Escribir("El servidor no ofrece las listas de sedes: se escanea sin pedir datos.");
+
             VentanaRegistro v = new VentanaRegistro(cfg);
             Application.Run(v);
             return v.Codigo;
@@ -67,6 +89,7 @@ namespace InventarioAgente
                 Dictionary<string, object> datos = Recolector.Recolectar(progreso);
                 datos["agenteVersion"] = Version;
                 datos["fechaRecoleccion"] = DateTime.UtcNow.ToString("o");
+                if (cfg.Declaracion != null) datos["declarado"] = cfg.Declaracion.ParaEnviar();
                 r.Equipo = datos["equipo"] as Dictionary<string, object>;
 
                 string json = Json.Serializar(datos);

@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
-  ArrowLeftRight, Boxes, Building2, Cpu, Download, GitCompareArrows, House, Library, LogOut, ScanSearch, ScrollText, Settings,
+  ArrowLeftRight, Boxes, Briefcase, Building2, Cpu, Download, GitCompareArrows, House, Library, LogOut, ScanSearch, ScrollText, Settings,
   ShieldCheck, UserCog, Users, Warehouse, Wrench, type LucideIcon,
 } from 'lucide-react';
 import { Button, Icon } from '../ui';
 import { EstadoConexionPie } from './EstadoConexionPie';
 import { useSesion } from '../../hooks/SesionContext';
+import { usePolling } from '../../hooks/usePolling';
+import { api } from '../../services/gestion.service';
 import { ETIQUETA_ROL, type Rol } from '../../types/identidad';
 
 interface Destino {
@@ -64,6 +66,7 @@ const GRUPOS: Grupo[] = [
       { a: '/admin/usuarios', etiqueta: 'Usuarios', icono: UserCog, roles: ['ADMIN'] },
       { a: '/admin/auditoria', etiqueta: 'Auditoría', icono: ScrollText, roles: ['ADMIN'] },
       { a: '/admin/configuracion', etiqueta: 'Configuración', icono: Settings, roles: ['ADMIN'] },
+      { a: '/empresas', etiqueta: 'Empresas', icono: Briefcase, roles: ['SUPERADMIN'] },
     ],
   },
 ];
@@ -103,11 +106,14 @@ export function NavPrincipal({ onNavegar, contraida = false }: { onNavegar?: () 
 }
 
 /** Logo y nombre. En la barra lateral es el botón que la contrae y expande. */
-export function Marca({ onClick, contraida }: { onClick?: () => void; contraida?: boolean }) {
+export function Marca({ onClick, contraida, organizacion }: { onClick?: () => void; contraida?: boolean; organizacion?: string }) {
   const contenido = (
     <>
       <span className="marca-simbolo" aria-hidden="true" />
-      <span className="nav-texto">ScanGP</span>
+      <span className="nav-texto marca-textos">
+        <span>ScanGP</span>
+        {organizacion && <span className="marca-organizacion" title={organizacion}>{organizacion}</span>}
+      </span>
     </>
   );
   if (!onClick) return <span className="marca">{contenido}</span>;
@@ -170,11 +176,25 @@ export function useBarraContraida() {
   return { contraida, alternar };
 }
 
+/**
+ * Nombre de la empresa de esta instalación (Configuración → Nombre de la organización).
+ * Con una instalación por cliente, cada cliente ve el suyo en el menú y en la pestaña del navegador.
+ */
+function useNombreOrganizacion() {
+  const config = usePolling((s) => api.org.config(s), 300_000);
+  const nombre = config.data?.nombre?.trim();
+  useEffect(() => {
+    document.title = nombre ? `ScanGP · ${nombre}` : 'ScanGP';
+  }, [nombre]);
+  return nombre;
+}
+
 /** Barra lateral de escritorio (≥ 768 px). Se contrae a solo iconos con un clic en el logo. */
 export function Sidebar({ contraida, alternar }: { contraida: boolean; alternar: () => void }) {
+  const organizacion = useNombreOrganizacion();
   return (
     <aside className={`barra-lateral${contraida ? ' barra-contraida' : ''}`}>
-      <Marca onClick={alternar} contraida={contraida} />
+      <Marca onClick={alternar} contraida={contraida} organizacion={organizacion} />
       <NavPrincipal contraida={contraida} />
       <div className="barra-lateral-pie">
         <EstadoConexionPie />
