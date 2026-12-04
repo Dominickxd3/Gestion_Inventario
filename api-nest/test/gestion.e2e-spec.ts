@@ -118,7 +118,9 @@ describe('Gestión de activos (e2e, SQL Server)', () => {
   it('falla del disco: se retira a mantenimiento, se instala uno del almacén y ScanGP confirma el cambio', async () => {
     const tipos = (await get('/api/catalogo/tipos-componente').expect(200)).body;
     const disco = tipos.find((t: { codigo: string }) => t.codigo === 'DISCO').id;
-    ids.discoNuevo = (await post('/api/componentes', { tipoComponenteId: disco, marca: 'Samsung', modelo: '980', numeroSerie: `SAMSUNG-${s}`, capacidad: '1 TB', ubicacionId: ids.almacen }).expect(201)).body.id;
+    const discoNuevo = (await post('/api/componentes', { tipoComponenteId: disco, marca: 'Samsung', modelo: '980', numeroSerie: `SAMSUNG-${s}`, capacidad: '1 TB', ubicacionId: ids.almacen }).expect(201)).body;
+    expect(discoNuevo.codigo).toMatch(/^DIS\d{5}$/); // alta manual: mismo código por tipo que el registro automático
+    ids.discoNuevo = discoNuevo.id;
 
     await post(`/api/componentes/${ids.discoOriginal}/retirar`, { destino: 'ALMACEN', motivo: 'FALLA_TECNICA' }).expect(400); // falta almacén
     await post(`/api/activos/${ids.activo}/reemplazar-componente`, {

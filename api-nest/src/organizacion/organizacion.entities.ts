@@ -103,9 +103,6 @@ export class OrganizacionConfig {
   @Column({ name: 'prefijo_activo', type: 'varchar', length: 12 })
   prefijoActivo: string;
 
-  @Column({ name: 'prefijo_componente', type: 'varchar', length: 12 })
-  prefijoComponente: string;
-
   @Column({ name: 'prefijo_orden', type: 'varchar', length: 12 })
   prefijoOrden: string;
 

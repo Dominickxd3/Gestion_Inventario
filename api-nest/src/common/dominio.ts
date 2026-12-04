@@ -28,13 +28,16 @@ export const regla = (cumple: boolean, mensaje: string) => {
 
 export const conflicto = (mensaje: string) => new ConflictException(mensaje);
 
-/** Siguiente código correlativo con el prefijo configurado (TI-000001, C-000001, OT-000001). */
-export async function siguienteCodigo(em: EntityManager, tipo: 'activo' | 'componente' | 'orden'): Promise<string> {
+/**
+ * Siguiente código correlativo con el prefijo configurado (TI-000001, OT-000001).
+ * Los componentes usan un prefijo por tipo: ver componentes/codigo-componente.ts.
+ */
+export async function siguienteCodigo(em: EntityManager, tipo: 'activo' | 'orden'): Promise<string> {
   const [cfg] = await em.query(
-    `SELECT prefijo_activo, prefijo_componente, prefijo_orden, digitos_codigo FROM [itam].[organizacion_config] WHERE id = 1`,
+    `SELECT prefijo_activo, prefijo_orden, digitos_codigo FROM [itam].[organizacion_config] WHERE id = 1`,
   );
   const [{ n }] = await em.query(`SELECT NEXT VALUE FOR [itam].[seq_${tipo}] AS n`);
-  const prefijo = tipo === 'activo' ? cfg.prefijo_activo : tipo === 'componente' ? cfg.prefijo_componente : cfg.prefijo_orden;
+  const prefijo = tipo === 'activo' ? cfg.prefijo_activo : cfg.prefijo_orden;
   return `${prefijo}${String(n).padStart(cfg.digitos_codigo, '0')}`;
 }
 

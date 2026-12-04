@@ -48,7 +48,6 @@ class PersonaParcial extends PartialType(PersonaDto) {}
 class ConfigDto {
   @IsOptional() @Transform(recortar) @IsString() @MinLength(1) @MaxLength(160) nombre?: string;
   @IsOptional() @Matches(/^[A-Z0-9-]{1,12}$/, { message: 'Prefijo: mayúsculas, números o guion (máx. 12)' }) prefijoActivo?: string;
-  @IsOptional() @Matches(/^[A-Z0-9-]{1,12}$/) prefijoComponente?: string;
   @IsOptional() @Matches(/^[A-Z0-9-]{1,12}$/) prefijoOrden?: string;
   @IsOptional() @IsInt() @Min(3) @Max(10) digitosCodigo?: number;
   @IsOptional() @IsInt() @Min(1) @Max(365) diasSinReporte?: number;

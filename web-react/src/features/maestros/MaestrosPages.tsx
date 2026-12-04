@@ -291,6 +291,7 @@ export function CatalogoPage() {
           columnas={[
             { encabezado: 'Nombre', ordenar: (t) => t.nombre, valor: (t) => t.nombre },
             { encabezado: 'Código', mono: true, valor: (t) => t.codigo },
+            { encabezado: 'Próximo código de pieza', mono: true, valor: (t) => `${t.prefijoCodigo}${String(t.ultimoNumero + 1).padStart(5, '0')}` },
           ]}
         />
       </Section>
@@ -381,7 +382,7 @@ export function ConfiguracionPage() {
           <KeyValueList datos={[
             { etiqueta: 'Nombre de la organización', valor: c.nombre },
             { etiqueta: 'Código de activos', valor: `${c.prefijoActivo}${'0'.repeat(c.digitosCodigo - 1)}1`, mono: true },
-            { etiqueta: 'Código de componentes', valor: `${c.prefijoComponente}${'0'.repeat(c.digitosCodigo - 1)}1`, mono: true },
+            { etiqueta: 'Código de componentes', valor: 'Según el tipo de pieza: RAM00001, DIS00001, MON00001… (ver Catálogo)' },
             { etiqueta: 'Código de órdenes', valor: `${c.prefijoOrden}${'0'.repeat(c.digitosCodigo - 1)}1`, mono: true },
             { etiqueta: 'Aviso de equipo sin reporte', valor: `${c.diasSinReporte} días sin datos de ScanGP` },
             { etiqueta: 'Aviso de garantía', valor: `${c.diasAvisoGarantia} días antes del vencimiento` },
@@ -395,9 +396,8 @@ export function ConfiguracionPage() {
           campos={[
             { nombre: 'nombre', etiqueta: 'Nombre de la organización', requerido: true },
             { nombre: 'prefijoActivo', etiqueta: 'Prefijo de activos', requerido: true },
-            { nombre: 'prefijoComponente', etiqueta: 'Prefijo de componentes', requerido: true },
             { nombre: 'prefijoOrden', etiqueta: 'Prefijo de órdenes', requerido: true },
-            { nombre: 'digitosCodigo', etiqueta: 'Dígitos del correlativo', tipo: 'numero', requerido: true },
+            { nombre: 'digitosCodigo', etiqueta: 'Dígitos del correlativo (activos y órdenes)', tipo: 'numero', requerido: true },
             { nombre: 'diasSinReporte', etiqueta: 'Días sin reporte para avisar', tipo: 'numero', requerido: true },
             { nombre: 'diasAvisoGarantia', etiqueta: 'Días de aviso de garantía', tipo: 'numero', requerido: true },
           ]}

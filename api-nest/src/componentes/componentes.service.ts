@@ -3,7 +3,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager, IsNull } from 'typeorm';
 import { Activo } from '../activos/activo.entity';
 import { TipoComponente } from '../catalogo/catalogo.entities';
-import { Actor, enTransaccion, etiqueta, limpio, mismoId, obtenerOFallar, regla, siguienteCodigo } from '../common/dominio';
+import { Actor, enTransaccion, etiqueta, limpio, mismoId, obtenerOFallar, regla } from '../common/dominio';
+import { siguienteCodigoComponente } from './codigo-componente';
 import { huellaComponente } from '../common/identificacion';
 import { Ubicacion } from '../organizacion/organizacion.entities';
 import { TrazabilidadService } from '../trazabilidad/trazabilidad.service';
@@ -132,7 +133,7 @@ export class ComponentesService {
       if (dto.ubicacionId) await obtenerOFallar(em, Ubicacion, { id: dto.ubicacionId }, 'Ubicación');
 
       const c = em.create(Componente, {
-        codigo: await siguienteCodigo(em, 'componente'),
+        codigo: await siguienteCodigoComponente(em, tipo.id),
         tipoComponenteId: tipo.id,
         marca: limpio(dto.marca),
         modelo: limpio(dto.modelo),

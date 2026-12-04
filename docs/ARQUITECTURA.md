@@ -235,7 +235,8 @@ erDiagram
 
 ### Identificadores
 - `id` (UUID v7, `UNIQUEIDENTIFIER`): técnico, inmutable, nunca se muestra como dato de negocio.
-- `codigo_patrimonial` (activo) y `codigo` (componente): visibles, únicos, formato configurable (p. ej. `TI-000123`). Se pueden imprimir como etiqueta/QR.
+- `codigo_patrimonial` (activo): visible, único, prefijo y dígitos configurables en `organizacion_config` (p. ej. `TI-000123`). Se puede imprimir como etiqueta/QR.
+- `codigo` (componente): visible, único, con el prefijo de su tipo y un correlativo propio de ese tipo: `RAM00001`, `DIS00001`, `MON00001`. El prefijo (`tipo_componente.prefijo_codigo`, 2–5 letras, único) y el contador (`tipo_componente.ultimo_numero`) viven en el catálogo; `siguienteCodigoComponente` los incrementa dentro de la transacción del alta, así las altas simultáneas no repiten números. Mínimo 5 dígitos; nunca se trunca.
 - `huella` (dispositivo detectado): calculada por el algoritmo actual (UUID → serie → MAC), con lista de valores inválidos.
 
 ---

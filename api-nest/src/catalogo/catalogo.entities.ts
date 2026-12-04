@@ -1,4 +1,4 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { ColJson, ColTexto } from '../common/columnas';
 import { EntidadBase, EntidadConEstado } from '../common/entidad-base';
 
@@ -22,6 +22,7 @@ export class TipoActivo extends EntidadBase {
 
 /** Clase de componente físico: RAM, disco, batería, monitor… */
 @Entity({ name: 'tipo_componente' })
+@Check('CK_tipo_componente_prefijo', "LEN([prefijo_codigo]) BETWEEN 2 AND 5 AND [prefijo_codigo] COLLATE Latin1_General_BIN NOT LIKE '%[^A-Z]%'")
 export class TipoComponente extends EntidadBase {
   @Index('UQ_tipo_componente_codigo', { unique: true })
   @Column({ type: 'varchar', length: 32 })
@@ -29,6 +30,15 @@ export class TipoComponente extends EntidadBase {
 
   @ColTexto(64)
   nombre: string;
+
+  /** Prefijo de los códigos de sus componentes: RAM → RAM00001, DISCO → DIS00001. */
+  @Index('UQ_tipo_componente_prefijo', { unique: true })
+  @Column({ name: 'prefijo_codigo', type: 'varchar', length: 5 })
+  prefijoCodigo: string;
+
+  /** Último correlativo usado por este tipo. Lo incrementa siguienteCodigoComponente dentro de la transacción. */
+  @Column({ name: 'ultimo_numero', type: 'int', default: 0 })
+  ultimoNumero: number;
 
   @Column({ type: 'bit', default: true })
   activo: boolean;

@@ -33,7 +33,7 @@ export interface Pagina<T> { items: T[]; total: number; pagina: number; porPagin
 export interface Ref { id: string; nombre: string }
 
 export interface TipoActivo { id: string; codigo: string; nombre: string; detectable: boolean }
-export interface TipoComponente { id: string; codigo: string; nombre: string }
+export interface TipoComponente { id: string; codigo: string; nombre: string; prefijoCodigo: string; ultimoNumero: number }
 export interface Marca { id: string; nombre: string; activo: boolean }
 export interface Modelo { id: string; nombre: string; marcaId: string; tipoActivoId: string; marca?: Marca; tipoActivo?: TipoActivo; activo: boolean }
 export interface Sede { id: string; nombre: string; direccion: string | null; prefijoRed: string | null; activo: boolean }
@@ -44,7 +44,7 @@ export interface Persona {
   areaId: string | null; area?: Area | null; usuarioWindows: string | null; activo: boolean;
 }
 export interface Config {
-  nombre: string; prefijoActivo: string; prefijoComponente: string; prefijoOrden: string; digitosCodigo: number; diasSinReporte: number; diasAvisoGarantia: number;
+  nombre: string; prefijoActivo: string; prefijoOrden: string; digitosCodigo: number; diasSinReporte: number; diasAvisoGarantia: number;
 }
 
 export interface ActivoVista {

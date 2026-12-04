@@ -36,6 +36,10 @@ describe('Mapeo automático (SQL Server)', () => {
       expect(c.integrados).toEqual(expect.arrayContaining([expect.objectContaining({ tipo: 'CPU' })]));
       equipos.push({ dispositivo: r.body.id, activo: r.body.activoId, pieza: c.instalaciones[0].componente.id });
     }
+    // Altas simultáneas: el contador del tipo DISCO no repite números.
+    const codigos = await Promise.all(equipos.map(async (e) => (await get('/api/componentes/' + e.pieza)).body.codigo as string));
+    for (const c of codigos) expect(c).toMatch(/^DIS\d{5}$/);
+    expect(new Set(codigos).size).toBe(codigos.length);
   });
   it('repetir un escaneo conserva el mismo activo y la misma instalación', async () => {
     const r = await escanear(datos(0));
